@@ -1,0 +1,213 @@
+{
+  "generated": "2026-11-29T13:02:06.794252+00:00",
+  "indicators": [
+    {
+      "indicator": "45.133.1.77",
+      "type": "ip",
+      "frequency": 4,
+      "severity": "High",
+      "sources": [
+        "cert_advisory.txt",
+        "commercial_feed.json",
+        "firewall_alerts.txt",
+        "osint_feed.csv"
+      ],
+      "categories": [
+        "c2"
+      ],
+      "first_seen": "2026-11-29T13:02:06.792580+00:00"
+    },
+    {
+      "indicator": "185.220.101.45",
+      "type": "ip",
+      "frequency": 4,
+      "severity": "High",
+      "sources": [
+        "cert_advisory.txt",
+        "commercial_feed.json",
+        "firewall_alerts.txt",
+        "osint_feed.csv"
+      ],
+      "categories": [
+        "tor-exit"
+      ],
+      "first_seen": "2026-11-29T13:02:06.792614+00:00"
+    },
+    {
+      "indicator": "malware-drop.example",
+      "type": "domain",
+      "frequency": 3,
+      "severity": "Medium",
+      "sources": [
+        "cert_advisory.txt",
+        "commercial_feed.json",
+        "osint_feed.csv"
+      ],
+      "categories": [
+        "malware"
+      ],
+      "first_seen": "2026-11-29T13:02:06.792627+00:00"
+    },
+    {
+      "indicator": "c2-panel.example",
+      "type": "domain",
+      "frequency": 3,
+      "severity": "Medium",
+      "sources": [
+        "cert_advisory.txt",
+        "commercial_feed.json",
+        "firewall_alerts.txt"
+      ],
+      "categories": [
+        "c2"
+      ],
+      "first_seen": "2026-11-29T13:02:06.792636+00:00"
+    },
+    {
+      "indicator": "http://evil-login.example/verify",
+      "type": "url",
+      "frequency": 3,
+      "severity": "Medium",
+      "sources": [
+        "cert_advisory.txt",
+        "commercial_feed.json",
+        "osint_feed.csv"
+      ],
+      "categories": [
+        "phishing"
+      ],
+      "first_seen": "2026-11-29T13:02:06.792648+00:00"
+    },
+    {
+      "indicator": "44d88612fea8a8f36de82e1278abb02f",
+      "type": "hash",
+      "frequency": 3,
+      "severity": "Medium",
+      "sources": [
+        "cert_advisory.txt",
+        "commercial_feed.json",
+        "firewall_alerts.txt"
+      ],
+      "categories": [
+        "ransomware"
+      ],
+      "first_seen": "2026-11-29T13:02:06.792658+00:00"
+    },
+    {
+      "indicator": "159.203.44.100",
+      "type": "ip",
+      "frequency": 1,
+      "severity": "Low",
+      "sources": [
+        "cert_advisory.txt"
+      ],
+      "categories": [],
+      "first_seen": "2026-11-29T13:02:06.792673+00:00"
+    },
+    {
+      "indicator": "exfil-node.example",
+      "type": "domain",
+      "frequency": 1,
+      "severity": "Low",
+      "sources": [
+        "cert_advisory.txt"
+      ],
+      "categories": [],
+      "first_seen": "2026-11-29T13:02:06.792680+00:00"
+    },
+    {
+      "indicator": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "type": "hash",
+      "frequency": 1,
+      "severity": "Low",
+      "sources": [
+        "commercial_feed.json"
+      ],
+      "categories": [
+        "dropper"
+      ],
+      "first_seen": "2026-11-29T13:02:06.792852+00:00"
+    },
+    {
+      "indicator": "77.247.110.58",
+      "type": "ip",
+      "frequency": 1,
+      "severity": "Low",
+      "sources": [
+        "commercial_feed.json"
+      ],
+      "categories": [
+        "proxy"
+      ],
+      "first_seen": "2026-11-29T13:02:06.792867+00:00"
+    },
+    {
+      "indicator": "http://evil-login.example/verify?id=9",
+      "type": "url",
+      "frequency": 1,
+      "severity": "Low",
+      "sources": [
+        "firewall_alerts.txt"
+      ],
+      "categories": [],
+      "first_seen": "2026-11-29T13:02:06.792968+00:00"
+    },
+    {
+      "indicator": "203.0.113.9",
+      "type": "ip",
+      "frequency": 2,
+      "severity": "Medium",
+      "sources": [
+        "firewall_alerts.txt",
+        "osint_feed.csv"
+      ],
+      "categories": [],
+      "first_seen": "2026-11-29T13:02:06.792990+00:00"
+    },
+    {
+      "indicator": "baduser@phish-mail.example",
+      "type": "email",
+      "frequency": 2,
+      "severity": "Medium",
+      "sources": [
+        "firewall_alerts.txt",
+        "osint_feed.csv"
+      ],
+      "categories": [],
+      "first_seen": "2026-11-29T13:02:06.793012+00:00"
+    },
+    {
+      "indicator": "198.51.100.23",
+      "type": "ip",
+      "frequency": 1,
+      "severity": "Low",
+      "sources": [
+        "firewall_alerts.txt"
+      ],
+      "categories": [],
+      "first_seen": "2026-11-29T13:02:06.793028+00:00"
+    },
+    {
+      "indicator": "d41d8cd98f00b204e9800998ecf8427e",
+      "type": "hash",
+      "frequency": 1,
+      "severity": "Low",
+      "sources": [
+        "osint_feed.csv"
+      ],
+      "categories": [],
+      "first_seen": "2026-11-29T13:02:06.794183+00:00"
+    },
+    {
+      "indicator": "91.219.236.12",
+      "type": "ip",
+      "frequency": 1,
+      "severity": "Low",
+      "sources": [
+        "osint_feed.csv"
+      ],
+      "categories": [],
+      "first_seen": "2026-11-29T13:02:06.794207+00:00"
+    }
+  ]
+}

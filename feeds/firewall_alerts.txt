@@ -1,0 +1,10 @@
+# Firewall / IDS exported indicators - plain text feed
+# lines may contain free text; the parser scrapes IOCs out of each line
+Blocked inbound from 45.133.1.77 repeatedly on port 443
+SSH brute force source 185.220.101.45
+Outbound beacon to c2-panel.example every 60s
+Suspicious download url http://evil-login.example/verify?id=9
+203.0.113.9 flagged by IDS signature ET-SCAN
+Known bad hash observed: 44d88612fea8a8f36de82e1278abb02f
+Contact in phishing mail: baduser@phish-mail.example
+198.51.100.23 port scan detected

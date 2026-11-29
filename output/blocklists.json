@@ -1,0 +1,29 @@
+{
+  "generated": "2026-11-29T13:02:06.795443+00:00",
+  "ips": [
+    "159.203.44.100",
+    "185.220.101.45",
+    "198.51.100.23",
+    "203.0.113.9",
+    "45.133.1.77",
+    "77.247.110.58",
+    "91.219.236.12"
+  ],
+  "domains": [
+    "c2-panel.example",
+    "exfil-node.example",
+    "malware-drop.example"
+  ],
+  "urls": [
+    "http://evil-login.example/verify",
+    "http://evil-login.example/verify?id=9"
+  ],
+  "hashes": [
+    "44d88612fea8a8f36de82e1278abb02f",
+    "d41d8cd98f00b204e9800998ecf8427e",
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  ],
+  "emails": [
+    "baduser@phish-mail.example"
+  ]
+}

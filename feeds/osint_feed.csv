@@ -1,0 +1,9 @@
+indicator,type,category
+185.220.101.45,ip,tor-exit
+45.133.1.77,ip,c2
+malware-drop.example,domain,malware
+http://evil-login.example/verify,url,phishing
+d41d8cd98f00b204e9800998ecf8427e,hash,trojan
+baduser@phish-mail.example,email,phishing
+91.219.236.12,ip,scanner
+203.0.113.9,ip,botnet

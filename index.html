@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threat Intelligence Aggregator (Non-AI) – Live Demo</title>
+<style>
+  :root{--bg:#0b1220;--panel:#121b2d;--line:#22304a;--ink:#dbe4f0;--mute:#8fa1ba;--acc:#4da3ff;--hi:#ff6b6b;--md:#ffd166;--lo:#6bcb77}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{padding:32px 24px 20px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#14213a,#0b1220)}
+  header .k{color:var(--acc);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  h1{margin:6px 0 4px;font-size:28px}
+  header p{margin:0;color:var(--mute);max-width:820px}
+  main{max-width:1180px;margin:0 auto;padding:24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card h3{margin:0 0 8px;font-size:14px;color:var(--acc)}
+  textarea{width:100%;height:170px;background:#0a1120;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+  input{width:100%;background:#0a1120;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:13px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  button{background:var(--acc);color:#04101f;border:0;border-radius:6px;padding:9px 16px;font-weight:700;cursor:pointer}
+  button.sec{background:#22304a;color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:30px}
+  .stat span{color:var(--mute);font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--panel)}
+  td code{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+  .High{color:var(--hi);font-weight:700}.Medium{color:var(--md);font-weight:700}.Low{color:var(--lo)}
+  .tbl{max-height:420px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  pre{background:#0a1120;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12px;max-height:260px}
+  h2{font-size:18px;margin:28px 0 10px}
+  .muted{color:var(--mute);font-size:13px}
+  a{color:var(--acc)}
+  footer{padding:24px;text-align:center;color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="k">Unified Mentor · Cybersecurity Internship</div>
+  <h1>Threat Intelligence Aggregator (Non-AI)</h1>
+  <p>Live demo. Paste or edit IOC feeds below, then run the aggregator. It parses, validates, normalizes and correlates indicators across feeds, scores severity by frequency, and builds deployable blocklists. All rule-based, no AI/ML, and it runs entirely in your browser. The full Python toolkit is in the <a href="https://github.com/kopanathi642/threat-intelligence-aggregator">GitHub repository</a>.</p>
+</header>
+<main>
+  <div class="grid" id="feeds"></div>
+  <div class="bar">
+    <button id="run">Run aggregator</button>
+    <button class="sec" id="reset">Reload sample feeds</button>
+    <button class="sec" id="addFeed">+ Add feed</button>
+  </div>
+
+  <div id="results" hidden>
+    <div class="stats" id="stats"></div>
+    <h2>Cross-feed correlations (seen in 2+ feeds)</h2>
+    <div class="tbl"><table><thead><tr><th>Indicator</th><th>Type</th><th>Feeds</th><th>Severity</th><th>Sources</th></tr></thead><tbody id="corr"></tbody></table></div>
+    <h2>All normalized indicators</h2>
+    <div class="tbl"><table><thead><tr><th>Indicator</th><th>Type</th><th>Feeds</th><th>Severity</th><th>Categories</th></tr></thead><tbody id="all"></tbody></table></div>
+    <h2>Generated blocklists</h2>
+    <div class="grid">
+      <div class="card"><h3>Firewall · IP set</h3><pre id="blIp"></pre></div>
+      <div class="card"><h3>Web filter · domains + URLs</h3><pre id="blWeb"></pre></div>
+      <div class="card"><h3>EDR/AV · hashes</h3><pre id="blHash"></pre></div>
+    </div>
+    <div class="bar"><button class="sec" id="dl">Download blocklists.json</button></div>
+  </div>
+  <p class="muted">Severity model: High = seen in 4+ feeds · Medium = 2–3 feeds · Low = 1 feed. Private, loopback and reserved IPs are discarded during validation.</p>
+</main>
+<footer>Kopanathi Kumar Bhargav · Cybersecurity Intern · Threat Intelligence Aggregator (Non-AI)</footer>
+
+<script>
+const SAMPLES = [
+ {name:"osint_feed.csv", text:`indicator,type,category
+185.220.101.45,ip,tor-exit
+45.133.1.77,ip,c2
+malware-drop.example,domain,malware
+http://evil-login.example/verify,url,phishing
+d41d8cd98f00b204e9800998ecf8427e,hash,trojan
+baduser@phish-mail.example,email,phishing
+91.219.236.12,ip,scanner
+203.0.113.9,ip,botnet`},
+ {name:"firewall_alerts.txt", text:`# Firewall / IDS exported indicators
+Blocked inbound from 45.133.1.77 repeatedly on port 443
+SSH brute force source 185.220.101.45
+Outbound beacon to c2-panel.example every 60s
+Suspicious download url http://evil-login.example/verify?id=9
+203.0.113.9 flagged by IDS signature ET-SCAN
+Known bad hash observed: 44d88612fea8a8f36de82e1278abb02f
+Contact in phishing mail: baduser@phish-mail.example
+198.51.100.23 port scan detected`},
+ {name:"commercial_feed.json", text:`{"indicators":[
+ {"indicator":"45.133.1.77","type":"ip","category":"c2"},
+ {"indicator":"185.220.101.45","type":"ip","category":"tor-exit"},
+ {"indicator":"malware-drop.example","type":"domain","category":"malware"},
+ {"indicator":"c2-panel.example","type":"domain","category":"c2"},
+ {"indicator":"http://evil-login.example/verify","type":"url","category":"phishing"},
+ {"indicator":"44d88612fea8a8f36de82e1278abb02f","type":"hash","category":"ransomware"},
+ {"indicator":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","type":"hash","category":"dropper"},
+ {"indicator":"77.247.110.58","type":"ip","category":"proxy"}
+]}`},
+ {name:"cert_advisory.txt", text:`# National CERT advisory IOC dump
+45.133.1.77
+185.220.101.45
+malware-drop.example
+c2-panel.example
+http://evil-login.example/verify
+44d88612fea8a8f36de82e1278abb02f
+159.203.44.100
+exfil-node.example`}
+];
+
+const RE = {
+  url:/\bhttps?:\/\/[^\s"'<>]+/gi,
+  email:/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
+  sha256:/\b[a-fA-F0-9]{64}\b/g, sha1:/\b[a-fA-F0-9]{40}\b/g, md5:/\b[a-fA-F0-9]{32}\b/g,
+  ip:/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,
+  domain:/\b(?:(?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,63}\b/g
+};
+function publicIp(ip){
+  const p=ip.split('.').map(Number);
+  if(p.some(n=>n>255))return false;
+  const [a,b]=p;
+  if(a===10||a===127||a===0||a>=224)return false;
+  if(a===172&&b>=16&&b<=31)return false;
+  if(a===192&&b===168)return false;
+  return true;
+}
+function extract(text){
+  const f={ip:new Set(),domain:new Set(),url:new Set(),hash:new Set(),email:new Set()};
+  (text.match(RE.url)||[]).forEach(u=>f.url.add(u.replace(/[.,);\]]+$/,'')));
+  (text.match(RE.email)||[]).forEach(e=>f.email.add(e.toLowerCase()));
+  ['sha256','sha1','md5'].forEach(k=>(text.match(RE[k])||[]).forEach(h=>f.hash.add(h.toLowerCase())));
+  (text.match(RE.ip)||[]).forEach(ip=>{if(publicIp(ip))f.ip.add(ip)});
+  const scrub=text.replace(RE.url,' ').replace(RE.email,' ');
+  (scrub.match(RE.domain)||[]).forEach(d=>{d=d.toLowerCase().replace(/\.$/,''); if(!/^(\d{1,3}\.){3}\d{1,3}$/.test(d)) f.domain.add(d)});
+  return f;
+}
+function records(name,text){
+  const out=[];
+  if(name.toLowerCase().endsWith('.json')){
+    try{ let d=JSON.parse(text); let r=Array.isArray(d)?d:(d.indicators||[]);
+      r.forEach(x=>{ if(typeof x==='object'){const v=x.indicator||x.value||x.ioc; if(v)out.push([String(v),x.category||x.threat||''])} else out.push([String(x),''])});
+    }catch(e){ text.split('\n').forEach(l=>out.push([l,''])) }
+    return out;
+  }
+  if(name.toLowerCase().endsWith('.csv')){
+    const lines=text.split('\n').filter(l=>l.trim());
+    const head=lines[0].toLowerCase().split(',').map(s=>s.trim());
+    const hasHead=head.includes('indicator')||head.includes('value')||head.includes('ioc');
+    const vi=hasHead?Math.max(head.indexOf('indicator'),head.indexOf('value'),head.indexOf('ioc'),0):0;
+    const ci=hasHead?head.indexOf('category'):-1;
+    (hasHead?lines.slice(1):lines).forEach(l=>{const c=l.split(','); out.push([c[vi]||'', ci>=0?(c[ci]||'').trim():''])});
+    return out;
+  }
+  text.split('\n').forEach(l=>{l=l.trim(); if(l&&!l.startsWith('#'))out.push([l,''])});
+  return out;
+}
+function sev(n){return n>=4?'High':n>=2?'Medium':'Low'}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+const feedsEl=document.getElementById('feeds');
+function addFeedCard(name,text){
+  const c=document.createElement('div'); c.className='card';
+  c.innerHTML='<h3>Feed</h3><input class="fname"><textarea class="ftext"></textarea>';
+  c.querySelector('.fname').value=name; c.querySelector('.ftext').value=text;
+  feedsEl.appendChild(c);
+}
+function loadSamples(){feedsEl.innerHTML=''; SAMPLES.forEach(s=>addFeedCard(s.name,s.text))}
+loadSamples();
+document.getElementById('reset').onclick=()=>{loadSamples();document.getElementById('results').hidden=true};
+document.getElementById('addFeed').onclick=()=>addFeedCard('new_feed.txt','# paste indicators here\n');
+
+let last=null;
+document.getElementById('run').onclick=()=>{
+  const map=new Map();
+  const cards=[...feedsEl.querySelectorAll('.card')];
+  cards.forEach(card=>{
+    const name=card.querySelector('.fname').value.trim()||'feed.txt';
+    const text=card.querySelector('.ftext').value;
+    records(name,text).forEach(([val,cat])=>{
+      const f=extract(val);
+      for(const [t,set] of Object.entries(f)) set.forEach(v=>{
+        const k=t+'|'+v; if(!map.has(k)) map.set(k,{indicator:v,type:t,sources:new Set(),cats:new Set()});
+        const e=map.get(k); e.sources.add(name); if(cat)e.cats.add(cat);
+      });
+    });
+  });
+  const all=[...map.values()].map(e=>({...e,freq:e.sources.size,severity:sev(e.sources.size)}))
+    .sort((a,b)=>b.freq-a.freq||a.type.localeCompare(b.type)||a.indicator.localeCompare(b.indicator));
+  const corr=all.filter(e=>e.freq>=2);
+  const by=t=>all.filter(e=>e.type===t).map(e=>e.indicator).sort();
+  const sc={High:0,Medium:0,Low:0}; all.forEach(e=>sc[e.severity]++);
+  document.getElementById('stats').innerHTML=[
+    [cards.length,'Feeds processed'],[all.length,'Unique indicators'],[corr.length,'Cross-feed correlations'],
+    [sc.High,'High severity'],[sc.Medium,'Medium severity'],[sc.Low,'Low severity']
+  ].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  document.getElementById('corr').innerHTML=corr.length?corr.map(e=>`<tr><td><code>${esc(e.indicator)}</code></td><td>${e.type}</td><td>${e.freq}</td><td class="${e.severity}">${e.severity}</td><td>${[...e.sources].map(esc).join(', ')}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">No cross-feed overlaps found.</td></tr>';
+  document.getElementById('all').innerHTML=all.map(e=>`<tr><td><code>${esc(e.indicator)}</code></td><td>${e.type}</td><td>${e.freq}</td><td class="${e.severity}">${e.severity}</td><td>${[...e.cats].map(esc).join(', ')}</td></tr>`).join('');
+  document.getElementById('blIp').textContent=by('ip').join('\n')||'(none)';
+  document.getElementById('blWeb').textContent=[...by('domain'),...by('url')].join('\n')||'(none)';
+  document.getElementById('blHash').textContent=by('hash').join('\n')||'(none)';
+  last={generated:new Date().toISOString(),ips:by('ip'),domains:by('domain'),urls:by('url'),hashes:by('hash'),emails:by('email')};
+  document.getElementById('results').hidden=false;
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+};
+document.getElementById('dl').onclick=()=>{
+  if(!last)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}));
+  a.download='blocklists.json'; a.click();
+};
+</script>
+</body>
+</html>

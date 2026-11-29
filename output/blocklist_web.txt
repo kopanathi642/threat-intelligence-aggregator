@@ -1,0 +1,6 @@
+# Web filter blocklist (domains + URLs) | generated 2026-11-29T13:02:06.795443+00:00
+c2-panel.example
+exfil-node.example
+malware-drop.example
+http://evil-login.example/verify
+http://evil-login.example/verify?id=9

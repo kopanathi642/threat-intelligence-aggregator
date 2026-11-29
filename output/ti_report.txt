@@ -1,0 +1,38 @@
+================================================================
+     THREAT INTELLIGENCE AGGREGATOR - FINAL REPORT
+================================================================
+Generated (UTC) : 2026-11-29T13:02:06.796288+00:00
+Feeds processed : 4
+    - cert_advisory.txt            raw records: 8
+    - commercial_feed.json         raw records: 8
+    - firewall_alerts.txt          raw records: 8
+    - osint_feed.csv               raw records: 9
+
+Total unique indicators : 16
+----------------------------------------------------------------
+Indicators by type:
+    ip      : 7
+    domain  : 3
+    url     : 2
+    hash    : 3
+    email   : 1
+
+Severity distribution:
+    High    : 2
+    Medium  : 6
+    Low     : 8
+----------------------------------------------------------------
+High-priority repeated indicators (seen in 2+ feeds): 8
+
+INDICATOR                                 TYPE    FREQ  SEVERITY
+----------------------------------------------------------------
+185.220.101.45                            ip      4     High
+45.133.1.77                               ip      4     High
+c2-panel.example                          domain  3     Medium
+malware-drop.example                      domain  3     Medium
+44d88612fea8a8f36de82e1278abb02f          hash    3     Medium
+http://evil-login.example/verify          url     3     Medium
+baduser@phish-mail.example                email   2     Medium
+203.0.113.9                               ip      2     Medium
+================================================================
+End of report.

@@ -1,0 +1,13 @@
+{
+  "feed_name": "AcmeTI Commercial Feed",
+  "indicators": [
+    { "indicator": "45.133.1.77", "type": "ip", "category": "c2" },
+    { "indicator": "185.220.101.45", "type": "ip", "category": "tor-exit" },
+    { "indicator": "malware-drop.example", "type": "domain", "category": "malware" },
+    { "indicator": "c2-panel.example", "type": "domain", "category": "c2" },
+    { "indicator": "http://evil-login.example/verify", "type": "url", "category": "phishing" },
+    { "indicator": "44d88612fea8a8f36de82e1278abb02f", "type": "hash", "category": "ransomware" },
+    { "indicator": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "type": "hash", "category": "dropper" },
+    { "indicator": "77.247.110.58", "type": "ip", "category": "proxy" }
+  ]
+}
